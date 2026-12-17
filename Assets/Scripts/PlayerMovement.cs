@@ -4,8 +4,8 @@ public class PlayerMovement : MonoBehaviour
 {
     public float moveSpeed = 5.0f;
     public float jumpForce = 10f;
-    public Transform groundCheck;
-    public float groundCheckRadius = 0.35f;
+    public float groundCheckRadius = 0.3f;
+    public float groundCheckOffset = 1f;   // odległość od środka kulki do jej dołu
     public LayerMask groundLayer;
     public float jumpBufferTime = 0.15f;
 
@@ -41,9 +41,14 @@ public class PlayerMovement : MonoBehaviour
 
     private void FixedUpdate()
     {
-        if (groundCheck != null)
-        {
-            isGrounded = Physics2D.OverlapCircle(groundCheck.position, groundCheckRadius, groundLayer);
-        }
+        // Pozycja sprawdzania zawsze pod kulką, niezależnie od jej obrotu
+        Vector2 checkPos = (Vector2)transform.position + Vector2.down * groundCheckOffset;
+        isGrounded = Physics2D.OverlapCircle(checkPos, groundCheckRadius, groundLayer);
+    }
+
+    private void OnDrawGizmosSelected()
+    {
+        Gizmos.color = Color.green;
+        Gizmos.DrawWireSphere((Vector2)transform.position + Vector2.down * groundCheckOffset, groundCheckRadius);
     }
 }
